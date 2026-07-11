@@ -277,5 +277,43 @@ class BusinessServiceTest {
 
         assertTrue(business.getNotificationsEnabled());
     }
+
+    @Test
+    void testToggleRestock_WhenEnabled_ShouldDisable() {
+        business.setRestockEnabled(true);
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+        when(businessRepository.save(any(Business.class))).thenReturn(business);
+
+        businessService.toggleRestock(businessId);
+        verify(businessRepository).findById(businessId);
+        verify(businessRepository).save(business);
+        assertFalse(business.getRestockEnabled());
+        assertNotNull(business.getUpdatedOn());
+    }
+
+    @Test
+    void testToggleRestock_WhenDisabled_ShouldEnable() {
+        business.setRestockEnabled(false);
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+        when(businessRepository.save(any(Business.class))).thenReturn(business);
+
+        businessService.toggleRestock(businessId);
+        verify(businessRepository).findById(businessId);
+        verify(businessRepository).save(business);
+        assertTrue(business.getRestockEnabled());
+        assertNotNull(business.getUpdatedOn());
+    }
+
+    @Test
+    void testToggleRestock_WhenNull_ShouldSetToFalse() {
+        business.setRestockEnabled(null);
+        when(businessRepository.findById(businessId)).thenReturn(Optional.of(business));
+        when(businessRepository.save(any(Business.class))).thenReturn(business);
+        businessService.toggleRestock(businessId);
+        verify(businessRepository).findById(businessId);
+        verify(businessRepository).save(business);
+        assertFalse(business.getRestockEnabled());
+        assertNotNull(business.getUpdatedOn());
+    }
 }
 

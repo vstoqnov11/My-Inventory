@@ -138,6 +138,7 @@ class BusinessTest {
         assertNull(business.getCreatedOn());
         assertNull(business.getUpdatedOn());
         assertNull(business.getNotificationsEnabled());
+        assertNull(business.getRestockEnabled());
     }
 }
 
