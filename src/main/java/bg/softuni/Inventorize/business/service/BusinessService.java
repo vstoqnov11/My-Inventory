@@ -77,7 +77,12 @@ public class BusinessService {
 
     public void toggleNotifications(UUID id) {
         Business business = getById(id);
-        business.setNotificationsEnabled(!business.getNotificationsEnabled());
+
+        if (business.getNotificationsEnabled() != null) {
+            business.setNotificationsEnabled(!business.getNotificationsEnabled());
+        } else {
+            business.setNotificationsEnabled(true);
+        }
         business.setUpdatedOn(LocalDateTime.now());
         businessRepository.save(business);
         log.info("Notifications for business id: {} set to {}", id, business.getNotificationsEnabled());
@@ -85,7 +90,11 @@ public class BusinessService {
 
     public void toggleRestock(UUID id) {
         Business business = getById(id);
-        business.setRestockEnabled(!business.getRestockEnabled());
+        if (business.getRestockEnabled() != null) {
+            business.setRestockEnabled(!business.getRestockEnabled());
+        } else {
+            business.setRestockEnabled(false);
+        }
         business.setUpdatedOn(LocalDateTime.now());
         businessRepository.save(business);
         log.info("Restock for business id: {} set to {}", id, business.getRestockEnabled());

@@ -7,7 +7,6 @@ import bg.softuni.Inventorize.user.service.UserService;
 import bg.softuni.Inventorize.web.dto.LoginRequest;
 import bg.softuni.Inventorize.web.dto.RegisterRequest;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -17,12 +16,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 @Controller
-public class indexController {
+public class IndexController {
 
     private final UserService userService;
     private final BusinessService businessService;
 
-    public indexController(UserService userService, BusinessService businessService) {
+    public IndexController (UserService userService, BusinessService businessService) {
         this.userService = userService;
         this.businessService = businessService;
     }
