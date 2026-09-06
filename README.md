@@ -1,6 +1,6 @@
 # Inventorize
 
-Inventorize is a Spring Boot inventory management application for businesses that need to manage teams, products, and stock alerts from a web UI.
+Inventorize is built for small to medium businesses that need to manage and monitor product stock in one place. Alongside teams and business accounts, it works with additional microservices for notifications and restocking.
 
 ## Tech Stack
 
@@ -9,7 +9,7 @@ Inventorize is a Spring Boot inventory management application for businesses tha
 - Spring MVC (server-rendered web app)
 - Spring Security 6 (form login + role-based access control)
 - Spring Data JPA + Hibernate
-- MySQL (runtime database)
+- MySQL
 - Thymeleaf + Thymeleaf Spring Security extras
 - Spring Validation (Jakarta Validation)
 - Spring Cloud OpenFeign (external notification service integration)
@@ -60,85 +60,78 @@ Inventorize is a Spring Boot inventory management application for businesses tha
   - internal server error
 - Redirect-safe handling for duplicate key/data-integrity issues (username/email/name conflicts)
 
-## Supported Features (At a Glance)
+### Products and stock
 
-- Multi-role user model (admin/manager/employee)
-- Business-scoped inventory data
-- Pagination for lists
-- Form validation for all major create/edit flows
-- Secure password storage (BCrypt)
-- Startup data initialization (default admin + business)
-- API endpoint for notification forwarding
+- Product catalog with categories, units, prices, and stock thresholds
+- Create, edit, and delete products
+- Low-stock detection and alerts
+- Restock flow through the dedicated restock service
 
-## Integrations with Other Systems
+### Home
 
-### External Notification Service
+- Authenticated home page with current user and business context
 
-Inventorize integrates with an external notification system via OpenFeign:
+## Integrations
 
-- Feign client: `NotificationServiceClient`
-- Base URL: `http://localhost:8081/api/v1/notification-svc`
-- Outbound calls:
-  - `POST /notifications/low-stock`
-  - `GET /notifications/business/{businessId}`
+Inventorize integrates with two microservices over REST (OpenFeign):
 
-### Internal API Endpoint
+| Service | Role | Default base URL |
+|---------|------|------------------|
+| **Notification-svc** | Low-stock notifications, preference settings, notification history | `http://localhost:8081` |
+| **restock-svc** | Create/process restock orders and list orders by business | `http://localhost:8083` |
 
-The app also exposes an internal API endpoint used for low-stock notification forwarding:
-
-- `POST /api/v1/notifications/low-stock`
+Notification service URL is configured via `notification.service.url` in `application.properties`.
 
 ## Project Structure
 
-- `src/main/java/bg/softuni/Inventorize/web` - MVC controllers and global exception advice
-- `src/main/java/bg/softuni/Inventorize/*/service` - business logic
-- `src/main/java/bg/softuni/Inventorize/*/repository` - JPA repositories
-- `src/main/java/bg/softuni/Inventorize/*/model` - domain entities
-- `src/main/java/bg/softuni/Inventorize/web/dto` - request/response DTOs
-- `src/main/resources/templates` - Thymeleaf templates
-- `src/main/resources/application.properties` - runtime configuration
-- `src/test/java` - unit and API tests (including MockMvc-based API tests)
-
-## Local Setup
+```
+src/main/java/bg/softuni/Inventorize/
+├── business/     # Business entity, repository, service
+├── product/      # Product entity, repository, service + notification client
+├── user/         # User entity, repository, service
+├── config/       # Security, web config, data initializer
+├── security/     # UserData principal, login handler
+├── exception/    # Domain exceptions and error handling
+├── utils/        # DTO mapper, pagination helpers
+└── web/          # MVC controllers and request DTOs
+```
 
 ## Prerequisites
 
 - JDK 17
-- Maven wrapper (`mvnw`/`mvnw.cmd`) is already included
 - MySQL running locally
+- Maven wrapper (`mvnw.cmd` / `mvnw`)
+- Optional for full flows: **Notification-svc** and **restock-svc**
 
 ## Configuration
 
-Default config is in `src/main/resources/application.properties`:
+Edit `src/main/resources/application.properties` if needed:
 
-- DB URL: `jdbc:mysql://localhost:3306/inventorize?createDatabaseIfNotExist=true`
-- DB user/password: currently set in properties
-- Notification service URL: `http://localhost:8081`
-
-Adjust these values for your local environment before running in shared/production-like setups.
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/inventorize?createDatabaseIfNotExist=true
+spring.datasource.username=root
+spring.datasource.password=12345
+notification.service.url=http://localhost:8081
+```
 
 ## Run
 
-On Windows:
+Windows:
 
-`mvnw.cmd spring-boot:run`
+```bash
+mvnw.cmd spring-boot:run
+```
 
-On macOS/Linux:
+macOS / Linux:
 
-`./mvnw spring-boot:run`
+```bash
+./mvnw spring-boot:run
+```
 
-## Run Tests
+App starts on `http://localhost:8080`.
 
-All tests:
+## Tests
 
-`mvnw.cmd test`
-
-Only API tests:
-
-`mvnw.cmd -Dtest=*ApiTest test`
-
-## Notes
-
-- The project currently uses server-side rendering with Thymeleaf (not a separate SPA frontend).
-- Database schema is managed via `spring.jpa.hibernate.ddl-auto=update`.
-- Default bootstrap admin/business data is initialized on startup when missing.
+```bash
+mvnw.cmd test
+```
