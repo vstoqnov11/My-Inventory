@@ -1,13 +1,12 @@
-package bg.softuni.inventorize;
+package bg.softuni.Inventorize;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class MyInventoryApplicationTests {
+class InventorizeApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    void contextLoads() {
+    }
 }
